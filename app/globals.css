@@ -137,8 +137,6 @@ section:has(.scene-art) .side{margin-left:50%}
 #home .scene-art{left:auto;right:0;width:53%}
 #home .scene-art img{mask-image:linear-gradient(90deg,transparent,#000 10%);transform:translateX(calc(var(--scroll) * 36px))}
 #about .scene-art img{width:auto;max-width:90%;height:72svh;transform-origin:50% 95%;transform:translateY(calc(var(--scroll) * -45px)) rotate(calc(var(--scroll) * -9deg))}
-#research .research{display:block}
-#research .scene-art img{transform:scale(calc(1 - var(--scroll) * .055))}
 #contact .scene-art img{transform:translateY(calc(var(--scroll) * -42px)) rotate(calc(var(--scroll) * 3deg))}
 .card>img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:15px 15px 0 0}
 @media(max-width:860px){
