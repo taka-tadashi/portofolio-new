@@ -21,7 +21,13 @@ brick($('p-tower'), 292, 374, 90, 36, 'green', 3);
 brick($('p-tower'), 298, 338, 80, 36, 'blue', 3);
 brick($('p-tower'), 304, 302, 68, 36, 'yellow', 2);
 brick($('lastbrick'), 0, 0, 66, 36, 'red', 2);
-brick($('held'), 164, 184, 60, 30, 'yellow', 2);
+brick($('held'), 0, 0, 60, 30, 'yellow', 2);
+const orbit = make($('table'), 'g', {});
+const floatingBricks = ['red', 'yellow', 'blue'].map(tone => {
+  const group = make(orbit, 'g', {});
+  brick(group, 0, 0, 40, 19, tone, 2, 6);
+  return group;
+});
 document.querySelectorAll<SVGElement>('svg.brick').forEach(el => {
   const tone = ({'#e3262f': 'red', '#ffcb12': 'yellow', '#1660d8': 'blue'} as Record<string, string>)[el.dataset.c as string]!;
   brick(el, 0, 0, 92, 40, tone, 2, 12);
@@ -106,23 +112,43 @@ function frame(ms: number) {
   const away = ease(t * 1.8 - .2);
   stage.style.opacity = $('stagebg').style.opacity = String(away);
   $('heroroom').setAttribute('preserveAspectRatio', mobile ? 'xMidYMid slice' : 'xMaxYMax slice');
-  $('harm').setAttribute('transform', `rotate(${128 + Math.sin(time * 12) * 4} 459 650)`);
-  $('hfig').setAttribute('transform', `translate(0 ${Math.sin(time * 2) * 3})`);
+  // Short keystrokes followed by a pause, as if reading the laptop.
+  const typing = (time % 2.8) < 1.9 ? Math.pow(Math.sin(time * 10), 2) : 0;
+  $('harm').setAttribute('transform', `rotate(${119 + typing * 17} 459 650)`);
+  $('hfig').setAttribute('transform', `rotate(${typing * 1.3} 620 970)`);
 
-  // one pose per section: [facing (1 or -1), forearm angle]
-  const POSES = [[-1, -95], [1, 0], [1, 80], [-1, -65], [1, -35], [-1, -50]];
-  const from = Math.min(Math.floor(t), POSES.length - 2), mix = ease(t - from);
-  const [face, bend] = POSES[from].map((v, n) => lerp(v, POSES[from + 1][n], mix));
-  const swing = Math.sin(time * 7) * 14 * near(1) + Math.sin(time * 12) * 5 * near(0) + Math.sin(time * 4) * 6 * near(2);
-  $('arm').setAttribute('transform', `rotate(${bend + swing} 142.0 201.2)`);
-  const hop = calm ? 0 : Math.sin((t % 1) * Math.PI) * 18;
-  const lean = near(3) * 3 + near(5) * 3 - near(2) * 3;
-  $('figure').setAttribute('transform', `translate(0 ${-hop + Math.sin(time * 2) * 1.5}) rotate(${lean} 220 420) translate(220 0) scale(${face} 1) translate(-220 0)`);
+  const wave = near(1), build = near(2), present = near(3), skills = near(4), contact = near(5);
+  const lift = calm ? 1 : ease((t - 1.40) / .32);
+  const snap = calm ? 1 : ease((t - 1.72) / .28);
+  const place = calm ? 1 : ease((t - 4.55) / .45);
+  const greeting = calm ? 0 : Math.sin(time * 6) * 25;
+  const gesture = calm ? 0 : Math.sin(time * 2) * 8;
+  const angle = wave * (-12 + greeting) + build * lerp(108, 42, lift)
+    + present * (55 + gesture) + skills * (-42 + gesture) + contact * lerp(0, 132, place);
+  // Keep the silhouette at full width while the arm changes activities.
+  const lean = wave * -3 + build * lerp(8, -5, lift) + present * -5 + contact * place * 5;
+  const mirror = -1;
+  const pivot = 200;
+  const figurePose = `rotate(${lean} 200 410) translate(${pivot} 0) scale(${mirror} 1) translate(${-pivot} 0)`;
+  $('figure').setAttribute('transform', figurePose);
+  $('arm').setAttribute('transform', `rotate(${angle} 142 201)`);
 
-  // last brick leaves the hand and lands on the tower
-  const place = calm ? 1 : ease((near(5) - .5) * 2);
-  $('lastbrick').setAttribute('transform', `translate(305 ${lerp(168, 266, place)})`);
-  $('held').style.opacity = String(near(2));
+  orbit.setAttribute('opacity', String(wave));
+  floatingBricks.forEach((group, index) => {
+    const phase = time * 1.8 + index * 2;
+    group.setAttribute('transform', `translate(${295 + Math.cos(phase) * 25} ${90 + index * 48 + Math.sin(phase) * 10}) rotate(${Math.sin(phase) * 12})`);
+  });
+
+  // Convert the raised hand's local coordinates into stage coordinates.
+  const radians = angle * Math.PI / 180;
+  const wristX = pivot + mirror * (142 + 70 * Math.sin(radians) - pivot);
+  const wristY = 201 - 70 * Math.cos(radians);
+  const tilt = lean * Math.PI / 180;
+  const gripX = 200 + (wristX - 200) * Math.cos(tilt) - (wristY - 410) * Math.sin(tilt);
+  const gripY = 410 + (wristX - 200) * Math.sin(tilt) + (wristY - 410) * Math.cos(tilt);
+  $('held').setAttribute('transform', `translate(${lerp(gripX - 30, 305, snap)} ${lerp(gripY, 320, snap) - Math.sin(snap * Math.PI) * 32})`);
+  $('held').style.opacity = String(build);
+  $('lastbrick').setAttribute('transform', `translate(${lerp(gripX - 33, 305, place)} ${lerp(gripY, 266, place)})`);
 
   $('p-build').style.opacity = String(near(2));
   $('p-tower').style.opacity = $('lastbrick').style.opacity = String(near(5));
