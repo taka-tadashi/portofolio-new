@@ -1,7 +1,7 @@
 import { AgentArt, BrainArt, CloudArt } from "@/components/ProjectArt";
 
 // Edit isi website di sini
-export const EMAIL = "you@example.com";
+export const EMAIL = "keetadashi1995@gmail.com";
 
 export const projects = [
   { title: "Multi-Agent Intelligence", text: "Agents that coordinate to solve problems together.", color: "#e3262f", Art: AgentArt },
