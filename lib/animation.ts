@@ -114,19 +114,26 @@ function frame(ms: number) {
   $('heroroom').setAttribute('preserveAspectRatio', mobile ? 'xMidYMid slice' : 'xMaxYMax slice');
   // Short keystrokes followed by a pause, as if reading the laptop.
   const typing = (time % 2.8) < 1.9 ? Math.pow(Math.sin(time * 10), 2) : 0;
-  $('harm').setAttribute('transform', `rotate(${119 + typing * 17} 459 650)`);
-  $('hfig').setAttribute('transform', `rotate(${typing * 1.3} 620 970)`);
+  $('harm').setAttribute('transform', `rotate(${112 + typing * 31} 459 650)`);
+  $('hfig').setAttribute('transform', `rotate(${typing * 2.5 + Math.sin(time * 2) * 1.8} 620 970)`);
 
   const wave = near(1), build = near(2), present = near(3), skills = near(4), contact = near(5);
-  const lift = calm ? 1 : ease((t - 1.40) / .32);
-  const snap = calm ? 1 : ease((t - 1.72) / .28);
-  const place = calm ? 1 : ease((t - 4.55) / .45);
-  const greeting = calm ? 0 : Math.sin(time * 6) * 25;
-  const gesture = calm ? 0 : Math.sin(time * 2) * 8;
+  // A lift, a brief hold and a return. Both ends of the cycle meet at rest.
+  const cycle = (period: number, offset = 0) => {
+    const phase = (time / period + offset) % 1;
+    return ease(phase / .34) * (1 - ease((phase - .55) / .34));
+  };
+  const buildCycle = cycle(3.2);
+  const towerCycle = cycle(5, .18);
+  const lift = calm ? 1 : ease((t - 1.40) / .32) * (1 - buildCycle);
+  const snap = calm ? 1 : ease((t - 1.72) / .28) * (1 - cycle(3.2, .08));
+  const place = calm ? 1 : ease((t - 4.55) / .45) * (1 - towerCycle);
+  const greeting = calm ? 0 : Math.sin(time * 6) * 36;
+  const gesture = calm ? 0 : Math.sin(time * 2.5) * 20;
   const angle = wave * (-12 + greeting) + build * lerp(108, 42, lift)
-    + present * (55 + gesture) + skills * (-42 + gesture) + contact * lerp(0, 132, place);
+    + present * (55 + gesture) + skills * (-42 + (calm ? 0 : 60 * cycle(2.8))) + contact * lerp(0, 132, place);
   // Keep the silhouette at full width while the arm changes activities.
-  const lean = wave * -3 + build * lerp(8, -5, lift) + present * -5 + contact * place * 5;
+  const lean = wave * (-3 + greeting * .15) + skills * gesture * .24 + build * lerp(8, -5, lift) + present * (-5 + gesture * .25) + contact * place * 5;
   const mirror = -1;
   const pivot = 200;
   const figurePose = `rotate(${lean} 200 410) translate(${pivot} 0) scale(${mirror} 1) translate(${-pivot} 0)`;
@@ -164,7 +171,8 @@ function frame(ms: number) {
   // brain builds itself
   const b = enter(3);
   pieces.forEach((pc, n) => {
-    const away = 1 - ease(b * 1.8 - n / pieces.length * .8);
+    const signal = calm ? 0 : Math.max(0, Math.sin(time * 2.4 - n * .17)) ** 4;
+    const away = 1 - ease(b * 1.8 - n / pieces.length * .8) + present * b * signal * .065;
     pc.g.setAttribute('transform', `translate(${pc.dx * away} ${pc.dy * away})`);
   });
   net.setAttribute('opacity', String(ease((b - .7) / .3) * (calm ? 1 : .8 + Math.sin(time * 3) * .2)));
