@@ -1,12 +1,12 @@
-import { AgentArt, BrainArt, CloudArt } from "@/components/ProjectArt";
+import { AgentArt } from "@/components/ProjectArt";
 
 // Edit isi website di sini
 export const EMAIL = "keetadashi1995@gmail.com";
 
 export const projects = [
   { title: "Multi-Agent Intelligence", text: "Agents that coordinate to solve problems together.", color: "#e3262f", Art: AgentArt },
-  { title: "Biological Intelligence", text: "Studying neurons and memory for ideas AI can borrow.", color: "#ffcb12", Art: BrainArt },
-  { title: "Cloud Operations", text: "Azure security reviews and FinOps with OptScale.", color: "#1660d8", Art: CloudArt },
+  { title: "Biological Intelligence", text: "Studying neurons and memory for ideas AI can borrow.", color: "#ffcb12", image: "/images/project-biological-brain.webp" },
+  { title: "Cloud Operations", text: "Azure security reviews and FinOps with OptScale.", color: "#1660d8", image: "/images/project-cloud-operations.webp" },
 ];
 
 export const skills = [

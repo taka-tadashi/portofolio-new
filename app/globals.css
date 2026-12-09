@@ -128,3 +128,24 @@ section:not(#home)::before{content:"";position:absolute;left:0;top:0;bottom:0;wi
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
 
 }
+
+/* Illustrated slides carry their own artwork as they enter the viewport. */
+.scene-art{--scroll:0;position:absolute;inset:0 auto 0 0;width:48%;display:grid;place-items:center;pointer-events:none}
+.scene-art img{display:block;width:100%;height:auto;max-height:84svh;object-fit:contain;transform:translateY(calc(var(--scroll) * 30px))}
+section:has(.scene-art)::before{display:none}
+section:has(.scene-art) .side{margin-left:50%}
+#home .scene-art{left:auto;right:0;width:53%}
+#home .scene-art img{mask-image:linear-gradient(90deg,transparent,#000 10%);transform:translateX(calc(var(--scroll) * 36px))}
+#about .scene-art img{width:auto;max-width:90%;height:72svh;transform-origin:50% 95%;transform:translateY(calc(var(--scroll) * -45px)) rotate(calc(var(--scroll) * -9deg))}
+#research .research{display:block}
+#research .scene-art img{transform:scale(calc(1 - var(--scroll) * .055))}
+#contact .scene-art img{transform:translateY(calc(var(--scroll) * -42px)) rotate(calc(var(--scroll) * 3deg))}
+.card>img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:15px 15px 0 0}
+@media(max-width:860px){
+  section:has(.scene-art){display:flex;flex-direction:column;justify-content:center}
+  section:has(.scene-art) .scene-art{position:relative;inset:auto;width:100%;height:34svh;flex:none}
+  .scene-art img,#about .scene-art img{width:100%;height:100%}
+  #home .scene-art img{mask-image:none}
+  section:has(.scene-art)>.wrap{padding-block:24px 48px}
+  section:has(.scene-art) .side{margin-left:0}
+}

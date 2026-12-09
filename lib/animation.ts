@@ -65,31 +65,14 @@ drawScenes();
 document.fonts.ready.then(() => { if (!stopped) drawScenes(); });
 addEventListener('resize', drawScenes);
 
-const brain = $('brain'), pieces: { g: Element; dx: number; dy: number }[] = [];
-[[3,40],[5,64],[7,88],[8,112],[7,136],[5,160],[2,184]].forEach(([n, y], row) => {
-  for (let i = 0; i < n; i++) {
-    const x = 180 - n * 16 + i * 32, g = make(brain, 'g', {});
-    brick(g, x, y, 28, 22, (i + row) % 2 ? 'pink' : 'rose', 2, 6);
-    const a = (i * 2.4 + row * 1.7);
-    pieces.push({g, dx: Math.cos(a) * 130, dy: Math.sin(a) * 100});
-  }
-});
-const net = make(brain, 'g', {style: 'filter:drop-shadow(0 0 7px #ffcb12)'});
-const nodes = [[100,122],[142,80],[190,108],[236,72],[262,132],[212,164],[150,150]];
-make(net, 'path', {d: 'M100 122L142 80 190 108 236 72 262 132 212 164 190 108 150 150 100 122M142 80L236 72', fill: 'none', stroke: '#ffd83d', 'stroke-width': 4});
-nodes.forEach(([cx, cy]) => make(net, 'circle', {cx, cy, r: 9, fill: '#fff6b8'}));
-make(brain, 'path', {d: 'M60 252H130Q180 252 180 210M300 252H230Q180 252 180 210', fill: 'none', stroke: '#ffcb12', 'stroke-width': 7});
-[30, 270].forEach(x => {
-  brick(brain, x - 6, 272, 70, 20, 'green', 3);
-  make(brain, 'rect', {x, y: 226, width: 60, height: 46, rx: 14, fill: '#fff', stroke: '#14214a', 'stroke-width': 3});
-  make(brain, 'rect', {x: x + 9, y: 236, width: 42, height: 24, rx: 9, fill: '#14214a'});
-  [20, 40].forEach(d => make(brain, 'circle', {cx: x + d, cy: 248, r: 4, fill: '#5ee7ff'}));
-});
-
 const sections = [...document.querySelectorAll('main section')];
 const links = [...document.querySelectorAll('nav a')];
 const cards = [...document.querySelectorAll<HTMLElement>('.card')];
 const stage = $('stage');
+const artwork = sections.flatMap((section, index) => {
+  const image = section.querySelector<HTMLElement>('.scene-art');
+  return image ? [{ image, index }] : [];
+});
 
 // Backlight the character with the incoming scene's palette.
 const palette = ['#ffcb12', '#ff9264', '#58baff', '#bd91ff', '#5edbb4', '#ff7993'];
@@ -137,13 +120,12 @@ function frame(ms: number) {
     stage.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x}px,${y}px)`;
   }
 
-  const away = ease(t * 1.8 - .2);
-  stage.style.opacity = $('stagebg').style.opacity = String(away);
-  $('heroroom').setAttribute('preserveAspectRatio', mobile ? 'xMidYMid slice' : 'xMaxYMax slice');
-  // Short keystrokes followed by a pause, as if reading the laptop.
-  const typing = (time % 2.8) < 1.9 ? Math.pow(Math.sin(time * 10), 2) : 0;
-  $('harm').setAttribute('transform', `rotate(${112 + typing * 31} 459 650)`);
-  $('hfig').setAttribute('transform', `rotate(${typing * 2.5 + Math.sin(time * 2) * 1.8} 620 970)`);
+  const stageOpacity = Math.max(near(2), near(4));
+  stage.style.opacity = $('stagebg').style.opacity = String(stageOpacity);
+  artwork.forEach(({ image, index }) => {
+    const progress = calm ? 0 : Math.max(-1, Math.min(1, tops[index] / vh));
+    image.style.setProperty('--scroll', String(progress));
+  });
 
   // Scrub a different entrance for each slide in either scroll direction.
   const entrance = (index: number) => calm ? 0 : Math.sin(Math.PI * clamp(t - index + 1));
@@ -219,15 +201,6 @@ function frame(ms: number) {
     el.style.transform = `translate(${-away * 60}px,${away * (70 + n * 20)}px) rotate(${-away * 10}deg)`;
     el.style.opacity = String(1 - away * .7);
   });
-
-  // brain builds itself
-  const b = enter(3);
-  pieces.forEach((pc, n) => {
-    const signal = calm ? 0 : Math.max(0, Math.sin(time * 2.4 - n * .17)) ** 4;
-    const away = 1 - ease(b * 1.8 - n / pieces.length * .8) + present * b * signal * .21;
-    pc.g.setAttribute('transform', `translate(${pc.dx * away} ${pc.dy * away})`);
-  });
-  net.setAttribute('opacity', String(ease((b - .7) / .3) * (calm ? 1 : .8 + Math.sin(time * 3) * .2)));
 
   const active = Math.round(t) - 1;
   links.forEach((a, n) => n === active ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));

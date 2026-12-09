@@ -7,9 +7,9 @@ export default function Projects() {
         <div className="side">
           <h2>Selected builds</h2>
           <div className="cards">
-            {projects.map(({ title, text, color, Art }) => (
+            {projects.map(({ title, text, color, Art, image }) => (
               <article key={title} className="card" style={{ "--c": color } as React.CSSProperties}>
-                <Art />
+                {image ? <img src={image} alt="" loading="lazy" /> : Art && <Art />}
                 <div>
                   <h3>{title}</h3>
                   <p>{text}</p>
