@@ -22,6 +22,12 @@ brick($('p-tower'), 298, 338, 80, 36, 'blue', 3);
 brick($('p-tower'), 304, 302, 68, 36, 'yellow', 2);
 brick($('lastbrick'), 0, 0, 66, 36, 'red', 2);
 brick($('held'), 0, 0, 60, 30, 'yellow', 2);
+const lens = make($('table'), 'g', {});
+make(lens, 'path', {d:'M0 0L22 -28', stroke:'#14214a', 'stroke-width':11, 'stroke-linecap':'round'});
+make(lens, 'circle', {cx:36, cy:-46, r:24, fill:'#a7e8ff', 'fill-opacity':.7, stroke:'#1660d8', 'stroke-width':7});
+const hammer = make($('table'), 'g', {});
+make(hammer, 'path', {d:'M0 0V-50', stroke:'#94542e', 'stroke-width':10, 'stroke-linecap':'round'});
+make(hammer, 'rect', {x:-21,y:-62,width:44,height:20,rx:5,fill:'#496487',stroke:'#14214a','stroke-width':3});
 const orbit = make($('table'), 'g', {});
 const floatingBricks = ['red', 'yellow', 'blue'].map(tone => {
   const group = make(orbit, 'g', {});
@@ -85,6 +91,8 @@ const links = [...document.querySelectorAll('nav a')];
 const cards = [...document.querySelectorAll<HTMLElement>('.card')];
 const stage = $('stage');
 
+let lastSlide = -1;
+let enteredAt = 0;
 function frame(ms: number) {
   const vw = document.documentElement.clientWidth, vh = innerHeight;
   const mobile = vw <= 860, calm = still.matches, time = calm ? 0 : ms / 1000;
@@ -92,6 +100,12 @@ function frame(ms: number) {
 
   let t = 0;
   for (let i = 1; i < tops.length; i++) t += ease((vh * .75 - tops[i]) / (vh * .55));
+  const slide = Math.round(t);
+  if (slide !== lastSlide) {
+    lastSlide = slide;
+    enteredAt = ms;
+  }
+  const elapsed = calm ? 0 : (ms - enteredAt) / 1000;
   const near = (n: number) => clamp(1 - Math.abs(t - n));       // weight of section n
   const enter = (n: number) => calm ? 1 : ease((vh * .9 - tops[n]) / (vh * .75));
 
@@ -123,10 +137,11 @@ function frame(ms: number) {
     const phase = (time / period + offset) % 1;
     return ease(phase / .34) * (1 - ease((phase - .55) / .34));
   };
-  const buildCycle = cycle(3.2);
-  const towerCycle = cycle(5, .18);
+  const buildCycle = (1 - Math.cos(elapsed * 4.5)) / 2;
+  const towerBeat = (elapsed % 4.8) / 4.8;
+  const towerCycle = 1 - ease((towerBeat - .08) / .42) + ease((towerBeat - .84) / .16);
   const lift = calm ? 1 : ease((t - 1.40) / .32) * (1 - buildCycle);
-  const snap = calm ? 1 : ease((t - 1.72) / .28) * (1 - cycle(3.2, .08));
+  
   const place = calm ? 1 : ease((t - 4.55) / .45) * (1 - towerCycle);
   const greeting = calm ? 0 : Math.sin(time * 6) * 36;
   const gesture = calm ? 0 : Math.sin(time * 2.5) * 20;
@@ -136,14 +151,17 @@ function frame(ms: number) {
   const lean = wave * (-3 + greeting * .15) + skills * gesture * .24 + build * lerp(8, -5, lift) + present * (-5 + gesture * .25) + contact * place * 5;
   const mirror = -1;
   const pivot = 200;
-  const figurePose = `rotate(${lean} 200 410) translate(${pivot} 0) scale(${mirror} 1) translate(${-pivot} 0)`;
+  const hop = calm ? 0 : wave * 32 * Math.abs(Math.sin(elapsed * 3));
+  const step = calm ? 0 : skills * 34 * Math.sin(elapsed * 2);
+  const crouch = calm ? 0 : build * buildCycle * .15 + contact * place * .09;
+  const figurePose = `translate(${step} ${-hop}) translate(0 410) scale(1 ${1-crouch}) translate(0 -410) rotate(${lean} 200 410) translate(${pivot} 0) scale(${mirror} 1) translate(${-pivot} 0)`;
   $('figure').setAttribute('transform', figurePose);
   $('arm').setAttribute('transform', `rotate(${angle} 142 201)`);
 
-  orbit.setAttribute('opacity', String(wave));
+  orbit.setAttribute('opacity', String(skills));
   floatingBricks.forEach((group, index) => {
     const phase = time * 1.8 + index * 2;
-    group.setAttribute('transform', `translate(${295 + Math.cos(phase) * 25} ${90 + index * 48 + Math.sin(phase) * 10}) rotate(${Math.sin(phase) * 12})`);
+    group.setAttribute('transform', `translate(${180 + Math.cos(phase) * 125} ${180 - Math.abs(Math.sin(phase)) * 132}) rotate(${Math.sin(phase) * 12})`);
   });
 
   // Convert the raised hand's local coordinates into stage coordinates.
@@ -151,9 +169,13 @@ function frame(ms: number) {
   const wristX = pivot + mirror * (142 + 70 * Math.sin(radians) - pivot);
   const wristY = 201 - 70 * Math.cos(radians);
   const tilt = lean * Math.PI / 180;
-  const gripX = 200 + (wristX - 200) * Math.cos(tilt) - (wristY - 410) * Math.sin(tilt);
-  const gripY = 410 + (wristX - 200) * Math.sin(tilt) + (wristY - 410) * Math.cos(tilt);
-  $('held').setAttribute('transform', `translate(${lerp(gripX - 30, 305, snap)} ${lerp(gripY, 320, snap) - Math.sin(snap * Math.PI) * 32})`);
+  const gripX = step + 200 + (wristX - 200) * Math.cos(tilt) - (wristY - 410) * Math.sin(tilt);
+  const gripY = 410 - hop + (1-crouch) * ((wristX - 200) * Math.sin(tilt) + (wristY - 410) * Math.cos(tilt));
+  lens.setAttribute('opacity', String(present));
+  lens.setAttribute('transform', `translate(${gripX} ${gripY}) rotate(${gesture})`);
+  hammer.setAttribute('opacity', String(build));
+  hammer.setAttribute('transform', `translate(${gripX} ${gripY}) rotate(${lerp(35, 125, buildCycle)})`);
+  $('held').setAttribute('transform', `translate(305 ${320 - (calm ? 0 : 12 * Math.pow(buildCycle, 7))})`);
   $('held').style.opacity = String(build);
   $('lastbrick').setAttribute('transform', `translate(${lerp(gripX - 33, 305, place)} ${lerp(gripY, 266, place)})`);
 
@@ -172,7 +194,7 @@ function frame(ms: number) {
   const b = enter(3);
   pieces.forEach((pc, n) => {
     const signal = calm ? 0 : Math.max(0, Math.sin(time * 2.4 - n * .17)) ** 4;
-    const away = 1 - ease(b * 1.8 - n / pieces.length * .8) + present * b * signal * .065;
+    const away = 1 - ease(b * 1.8 - n / pieces.length * .8) + present * b * signal * .21;
     pc.g.setAttribute('transform', `translate(${pc.dx * away} ${pc.dy * away})`);
   });
   net.setAttribute('opacity', String(ease((b - .7) / .3) * (calm ? 1 : .8 + Math.sin(time * 3) * .2)));
