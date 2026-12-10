@@ -141,11 +141,12 @@ function frame(ms: number) {
     stage.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x}px,${y}px)`;
   }
 
-  const stageOpacity = Math.min(1, near(2) + near(3) + near(4));
+  const stageOpacity = Math.min(1, near(1) + near(2) + near(3) + near(4) + near(5));
   stage.style.opacity = $('stagebg').style.opacity = String(stageOpacity);
   artwork.forEach(({ image, index }) => {
     const progress = calm ? 0 : Math.max(-1, Math.min(1, tops[index] / vh));
     image.style.setProperty('--scroll', String(progress));
+    if (index === 1 || index === 5) image.style.opacity = String(1 - near(index));
   });
 
   // Scrub a different entrance for each slide in either scroll direction.
@@ -185,12 +186,12 @@ function frame(ms: number) {
     const phase = time * 1.8 + index * 2;
     const wanderingX = 180 + Math.cos(phase) * 125;
     const wanderingY = 180 - Math.abs(Math.sin(phase)) * 132;
-    const memorySlots = [
+    const memorySlots: Array<[number, number]> = [
       [132 + Math.cos(phase) * 7, 93 + Math.sin(phase) * 5],
       [200 + Math.cos(phase + .6) * 8, 29 + Math.sin(phase + .6) * 5],
       [268 + Math.cos(phase + 1.2) * 7, 93 + Math.sin(phase + 1.2) * 5],
     ];
-    const [memoryX, memoryY] = memorySlots[index];
+    const [memoryX, memoryY] = memorySlots[index] ?? [200, 70];
     const x = lerp(wanderingX, memoryX, present);
     const y = lerp(wanderingY, memoryY, present);
     const rotation = lerp(Math.sin(phase) * 12, Math.sin(phase) * 5, present);
