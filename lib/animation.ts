@@ -169,7 +169,7 @@ function frame(ms: number) {
   const greeting = calm ? 0 : Math.sin(time * 6) * 36;
   const gesture = calm ? 0 : Math.sin(time * 2.5) * 20;
   const angle = -60 * hello + 74 * dive - 52 * inspect + 92 * toss - 75 * finish + wave * (-12 + greeting) + build * lerp(108, 42, lift)
-    + present * (-54 + (calm ? 0 : 8 * Math.sin(time * 2.2))) + skills * (42 + (calm ? 0 : 12 * cycle(2.8))) + contact * lerp(0, 132, place);
+    + present * (54 + (calm ? 0 : 8 * Math.sin(time * 2.2))) + skills * (-40 + (calm ? 0 : 10 * cycle(2.8))) + contact * lerp(0, 132, place);
   // Keep the silhouette at full width while the arm changes activities.
   const lean = -14 * hello + 19 * dive - 16 * inspect + 15 * toss + wave * (-3 + greeting * .15) + skills * (3 + gesture * .05) + build * lerp(8, -5, lift) + present * (-9 + (calm ? 0 : 2 * Math.sin(time * 2))) + contact * place * 5;
   const mirror = -1;
