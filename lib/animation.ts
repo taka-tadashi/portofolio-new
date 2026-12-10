@@ -141,7 +141,7 @@ function frame(ms: number) {
     stage.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x}px,${y}px)`;
   }
 
-  const stageOpacity = Math.min(1, near(2) + near(3));
+  const stageOpacity = Math.min(1, near(2) + near(3) + near(4));
   stage.style.opacity = $('stagebg').style.opacity = String(stageOpacity);
   artwork.forEach(({ image, index }) => {
     const progress = calm ? 0 : Math.max(-1, Math.min(1, tops[index] / vh));
@@ -168,9 +168,9 @@ function frame(ms: number) {
   const greeting = calm ? 0 : Math.sin(time * 6) * 36;
   const gesture = calm ? 0 : Math.sin(time * 2.5) * 20;
   const angle = -60 * hello + 74 * dive - 52 * inspect + 92 * toss - 75 * finish + wave * (-12 + greeting) + build * lerp(108, 42, lift)
-    + present * (55 + gesture) + skills * (-42 + (calm ? 0 : 60 * cycle(2.8))) + contact * lerp(0, 132, place);
+    + present * (-54 + (calm ? 0 : 8 * Math.sin(time * 2.2))) + skills * (42 + (calm ? 0 : 12 * cycle(2.8))) + contact * lerp(0, 132, place);
   // Keep the silhouette at full width while the arm changes activities.
-  const lean = -14 * hello + 19 * dive - 16 * inspect + 15 * toss + wave * (-3 + greeting * .15) + skills * gesture * .24 + build * lerp(8, -5, lift) + present * (-5 + gesture * .25) + contact * place * 5;
+  const lean = -14 * hello + 19 * dive - 16 * inspect + 15 * toss + wave * (-3 + greeting * .15) + skills * (3 + gesture * .05) + build * lerp(8, -5, lift) + present * (-9 + (calm ? 0 : 2 * Math.sin(time * 2))) + contact * place * 5;
   const mirror = -1;
   const pivot = 200;
   const hop = calm ? 0 : hello * 56 + toss * 47 + finish * 24 + wave * 18 * Math.abs(Math.sin(elapsed * 3));
@@ -180,10 +180,21 @@ function frame(ms: number) {
   $('figure').setAttribute('transform', figurePose);
   $('arm').setAttribute('transform', `rotate(${angle} 142 201)`);
 
-  orbit.setAttribute('opacity', String(skills));
+  orbit.setAttribute('opacity', String(Math.max(present, skills)));
   floatingBricks.forEach((group, index) => {
     const phase = time * 1.8 + index * 2;
-    group.setAttribute('transform', `translate(${180 + Math.cos(phase) * 125} ${180 - Math.abs(Math.sin(phase)) * 132}) rotate(${Math.sin(phase) * 12})`);
+    const wanderingX = 180 + Math.cos(phase) * 125;
+    const wanderingY = 180 - Math.abs(Math.sin(phase)) * 132;
+    const memorySlots = [
+      [132 + Math.cos(phase) * 7, 93 + Math.sin(phase) * 5],
+      [200 + Math.cos(phase + .6) * 8, 29 + Math.sin(phase + .6) * 5],
+      [268 + Math.cos(phase + 1.2) * 7, 93 + Math.sin(phase + 1.2) * 5],
+    ];
+    const [memoryX, memoryY] = memorySlots[index];
+    const x = lerp(wanderingX, memoryX, present);
+    const y = lerp(wanderingY, memoryY, present);
+    const rotation = lerp(Math.sin(phase) * 12, Math.sin(phase) * 5, present);
+    group.setAttribute('transform', `translate(${x} ${y}) rotate(${rotation})`);
   });
 
   // Convert the raised hand's local coordinates into stage coordinates.
