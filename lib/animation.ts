@@ -141,7 +141,7 @@ function frame(ms: number) {
     stage.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x}px,${y}px)`;
   }
 
-  const stageOpacity = Math.min(1, near(2) + near(3) + near(4));
+  const stageOpacity = Math.min(1, near(2) + near(3));
   stage.style.opacity = $('stagebg').style.opacity = String(stageOpacity);
   artwork.forEach(({ image, index }) => {
     const progress = calm ? 0 : Math.max(-1, Math.min(1, tops[index] / vh));
